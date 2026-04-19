@@ -1,0 +1,15 @@
+.mascot-zone {
+  flex: 1;
+  min-height: 100px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.mascot-img {
+  max-height: 100%;
+  max-width: 60%;
+  object-fit: contain;
+  image-rendering: auto;
+}

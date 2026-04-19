@@ -1,0 +1,150 @@
+/* ============================================================
+   CrayonTimer Design Tokens & Global Styles
+   Source of truth: DESIGN.md (2026-04-16)
+   ============================================================ */
+
+/* --- Font Faces (self-hosted, China-compatible) --- */
+@font-face {
+  font-family: 'Gaegu';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Gaegu-Regular.woff2') format('woff2'),
+       url('/fonts/Gaegu-Regular.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Gaegu';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Gaegu-Bold.woff2') format('woff2'),
+       url('/fonts/Gaegu-Bold.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'ZCOOL XiaoWei';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/ZCOOLXiaoWei-Regular.woff2') format('woff2'),
+       url('/fonts/ZCOOLXiaoWei-Regular.ttf') format('truetype');
+}
+
+/* --- Design Tokens --- */
+:root {
+  /* Backgrounds */
+  --color-paper: #FFF8F0;
+  --color-paper-texture: #F5EDE0;
+
+  /* Timer wedge */
+  --color-wedge: #F4A68C;
+  --color-wedge-urgent: #E8785A;
+
+  /* Text */
+  --color-text: #8B5E3C;
+  --color-text-muted: #B8956A;
+  --color-countdown: #E67E22;
+
+  /* Interactive */
+  --color-success: #6DAF7B;
+  --color-button-primary: #E85D4A;
+  --color-button-secondary: #D4C4A8;
+  --color-button-pause: #E8A94D;
+
+  /* Navigation */
+  --color-tab-active: #8B5E3C;
+  --color-tab-inactive: #C4A882;
+
+  /* Clock marker rainbow */
+  --color-marker-red: #E85D4A;
+  --color-marker-amber: #E8A94D;
+  --color-marker-green: #6DAF7B;
+  --color-marker-blue: #5B9BD5;
+  --color-marker-purple: #9B7EBF;
+
+  /* Fonts */
+  --font-crayon: 'Gaegu', 'ZCOOL XiaoWei', cursive;
+  --font-cjk: 'ZCOOL XiaoWei', 'Gaegu', cursive;
+  --font-fallback: 'Comic Neue', 'Segoe Print', 'PingFang SC', cursive;
+
+  /* Type Scale */
+  --text-display: 3rem / 1.0;
+  --text-title: 1.5rem / 1.2;
+  --text-body: 1.125rem / 1.4;
+  --text-caption: 0.875rem / 1.3;
+
+  /* Safe areas */
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+}
+
+/* --- Reset --- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-paper);
+  color: var(--color-text);
+  font-family: var(--font-cjk), var(--font-fallback);
+  font: var(--text-body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Button base --- */
+.btn {
+  height: 48px;
+  min-width: 120px;
+  border-radius: 24px;
+  font-family: var(--font-cjk), var(--font-fallback);
+  font-size: 1.125rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 100ms ease, filter 100ms ease;
+  border: none;
+  outline: none;
+}
+.btn:active {
+  transform: scale(0.95);
+  filter: brightness(0.9);
+}
+.btn:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.btn-primary {
+  background: var(--color-button-primary);
+  color: white;
+  border: 2px solid var(--color-text);
+}
+.btn-secondary {
+  background: var(--color-button-secondary);
+  color: var(--color-text);
+  border: 2px dashed var(--color-text);
+}
+.btn-pause {
+  background: var(--color-button-pause);
+  color: white;
+  border: 2px solid var(--color-text);
+}
+
+/* --- Accessibility --- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

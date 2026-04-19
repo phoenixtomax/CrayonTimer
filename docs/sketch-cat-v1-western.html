@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CrayonTimer - Visual Sketch v2</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat:wght@400;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Patrick Hand', cursive;
+    background: #faf6e9;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 29px, rgba(200,180,150,0.15) 29px, rgba(200,180,150,0.15) 30px);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .screens {
+    display: flex;
+    gap: 50px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .phone-wrapper {
+    position: relative;
+    padding-top: 35px;
+  }
+
+  .screen-label {
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Caveat', cursive;
+    font-size: 16px;
+    color: #b8956a;
+    white-space: nowrap;
+  }
+
+  .phone-frame {
+    width: 375px;
+    height: 812px;
+    background: #fdf8ee;
+    border-radius: 40px;
+    border: 3px solid #c4a882;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .status-bar {
+    height: 50px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 8px;
+    font-family: 'Caveat', cursive;
+    font-size: 14px;
+    color: #8b7355;
+  }
+
+  .app-title {
+    text-align: center;
+    padding: 8px 0 2px;
+    font-family: 'Caveat', cursive;
+    font-size: 28px;
+    font-weight: 700;
+    color: #e87461;
+    text-shadow: 1px 1px 0px rgba(232,116,97,0.3);
+    letter-spacing: 2px;
+  }
+
+  .app-subtitle {
+    text-align: center;
+    font-size: 15px;
+    color: #b8956a;
+    margin-bottom: 10px;
+  }
+
+  .clock-container {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0 20px;
+  }
+
+  .clock-face {
+    width: 310px;
+    height: 310px;
+    position: relative;
+  }
+
+  .clock-face svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .time-readout {
+    text-align: center;
+    font-family: 'Caveat', cursive;
+    font-size: 42px;
+    font-weight: 700;
+    color: #5b4a3f;
+    padding: 5px 0;
+  }
+
+  .time-hint {
+    text-align: center;
+    font-size: 16px;
+    color: #b8956a;
+    padding-bottom: 10px;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    padding: 15px 0;
+  }
+
+  .btn {
+    font-family: 'Patrick Hand', cursive;
+    font-size: 20px;
+    padding: 14px 32px;
+    border-radius: 25px;
+    border: 3px solid;
+    cursor: pointer;
+    background: transparent;
+  }
+
+  .btn-start {
+    background: #e87461;
+    border-color: #d4604d;
+    color: white;
+    padding: 14px 44px;
+    box-shadow: 3px 3px 0px rgba(212,96,77,0.3);
+  }
+
+  .btn-reset {
+    border-color: #b8956a;
+    color: #b8956a;
+  }
+
+  .tab-bar {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    padding: 12px 0;
+    border-top: 2px solid #f0e4cc;
+    margin: 0 20px;
+  }
+
+  .tab {
+    font-family: 'Patrick Hand', cursive;
+    font-size: 15px;
+    color: #c4a882;
+    text-align: center;
+  }
+
+  .tab.active { color: #e87461; }
+
+  .tab-icon {
+    font-size: 22px;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .home-indicator {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 134px;
+    height: 5px;
+    background: #c4a882;
+    border-radius: 3px;
+    opacity: 0.5;
+  }
+
+  .annotations {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 300px;
+    font-family: 'Patrick Hand', cursive;
+    font-size: 14px;
+    color: #8b7355;
+    line-height: 1.6;
+  }
+
+  .annotation {
+    background: rgba(255,255,255,0.8);
+    border: 1.5px dashed #c4a882;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+  }
+
+  .annotation strong { color: #e87461; }
+
+  @media (max-width: 900px) {
+    .annotations { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="screens">
+
+  <!-- Screen 1: Setting the timer (drag on clock) -->
+  <div class="phone-wrapper">
+    <div class="screen-label">Setting Timer (drag clockwise)</div>
+    <div class="phone-frame">
+      <div class="status-bar">9:41</div>
+      <div class="app-title">CrayonTimer</div>
+      <div class="app-subtitle">drag on the clock to set time</div>
+
+      <div class="clock-container">
+        <div class="clock-face">
+          <svg viewBox="0 0 310 310">
+            <defs>
+              <filter id="crayon">
+                <feTurbulence type="turbulence" baseFrequency="0.04" numOctaves="3" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="2"/>
+              </filter>
+              <filter id="crayon-light">
+                <feTurbulence type="turbulence" baseFrequency="0.03" numOctaves="2" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="1"/>
+              </filter>
+            </defs>
+
+            <!-- Clock face background -->
+            <circle cx="155" cy="155" r="145" fill="#fef9f0" stroke="#d4c4a8" stroke-width="4" filter="url(#crayon)"/>
+
+            <!-- Colored wedge - 25 minutes set (from 12, ~150 degrees clockwise) -->
+            <path d="M155,155 L155,15 A140,140 0 0,1 276.2,84.0 Z"
+              fill="rgba(232,116,97,0.25)" stroke="none"/>
+
+            <!-- 12 o'clock (0/60 min) -->
+            <line x1="155" y1="18" x2="155" y2="42" stroke="#e87461" stroke-width="4" stroke-linecap="round" filter="url(#crayon-light)"/>
+            <text x="155" y="58" text-anchor="middle" font-family="Caveat, cursive" font-size="20" font-weight="700" fill="#e87461">60</text>
+
+            <!-- 1 o'clock (5 min) -->
+            <line x1="223" y1="32" x2="213" y2="53" stroke="#f4a942" stroke-width="3.5" stroke-linecap="round" filter="url(#crayon-light)"/>
+            <text x="218" y="68" text-anchor="middle" font-family="Caveat, cursive" font-size="18" font-weight="700" fill="#f4a942">5</text>
+
+            <!-- 2 o'clock (10 min) -->
+            <line x1="276" y1="84" x2="259" y2="97" stroke="#7bc67e" stroke-width="3.5" stroke-linecap="round" filter="url(#crayon-light)"/>
+            <text x="255" y="110" text-anchor="middle" font-family="Caveat, cursive" font-size="18" font-weight="700" fill="#7bc67e">10</text>
+
+            <!-- 3 o'clock (15 min) -->
+            <line x1="292" y1="155" x2="268" y2="155" stroke="#5da4d9" stroke-width="4" stroke-linecap="round" filter="url(#crayon-light)"/>
+            <text x="258" y="162" text-anchor="middle" font-family="Caveat, cursive" font-size="20" font-weight="700" fill="#5da4d9">15</text>
+
+            <!-- 4 o'clock (20 min) -->
+            <line x1="276" y1="226" x2="259" y2="213" stroke="#c07ed9" stroke-width="3.5" stroke-linecap="round" filter="url(#crayon-light)"/>
+            <text x="254" y="218" text-anchor="middle" font-family="Caveat, cursive" font-size="18" font-weight="700" fill="#c07ed9">20</text>
+
+            <!-- 5 o'clock (25 min) -->
+            <line x1="223" y1="278" x2="213" y2="257" stroke="#e8a861" stroke-width="3.5" stroke-linecap="round" filter="url(#crayon-light)"/>
+            <text x="210" y="255" text-anchor="middle" font-family="Caveat, cursive" font-size="18" font-weight="700" fill="#e8a861">25</text>
+
+            <!-- 6 o'clock (30 min) -->
+            <line x1="155" y1="292" x2="155" y2="268" stroke="#e87461" stroke-width="4" stroke-linecap="round" filter="url(#crayon-light)"/>
+            <text x="155" y="264" text-anchor="middle" font-family="Caveat, cursive" font-size="20" font-weight="700" fill="#e87461">30</text>
+
+            <!-- 7 o'clock (35 min) -->
+            <line x1="87" y1="278" x2="97" y2="257" stroke="#f4a942" stroke-width="3.5" stroke-linecap="round" filter="url(#crayon-light)"/>
+            <text x="100" y="255" text-anchor="middle" font-family="Caveat, cursive" font-size="18" font-weight="700" fill="#f4a942">35</text>
+
+            <!-- 8 o'clock (40 min) -->
+            <line x1="34" y1="226" x2="51" y2="213" stroke="#7bc67e" stroke-width="3.5" stroke-linecap="round" filter="url(#crayon-light)"/>
+            <text x="56" y="218" text-anchor="middle" font-family="Caveat, cursive" font-size="18" font-weight="700" fill="#7bc67e">40</text>
+
+            <!-- 9 o'clock (45 min) -->
+            <line x1="18" y1="155" x2="42" y2="155" stroke="#5da4d9" stroke-width="4" stroke-linecap="round" filter="url(#crayon-light)"/>
+            <text x="52" y="162" text-anchor="middle" font-family="Caveat, cursive" font-size="20" font-weight="700" fill="#5da4d9">45</text>
+
+            <!-- 10 o'clock (50 min) -->
+            <line x1="34" y1="84" x2="51" y2="97" stroke="#c07ed9" stroke-width="3.5" stroke-linecap="round" filter="url(#crayon-light)"/>
+            <text x="56" y="110" text-anchor="middle" font-family="Caveat, cursive" font-size="18" font-weight="700" fill="#c07ed9">50</text>
+
+            <!-- 11 o'clock (55 min) -->
+            <line x1="87" y1="32" x2="97" y2="53" stroke="#e8a861" stroke-width="3.5" stroke-linecap="round" filter="url(#crayon-light)"/>
+            <text x="100" y="68" text-anchor="middle" font-family="Caveat, cursive" font-size="18" font-weight="700" fill="#e8a861">55</text>
+
+            <!-- Small tick marks between 12 and 1 -->
+            <line x1="170" y1="17" x2="169" y2="30" stroke="#c4a882" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="185" y1="19" x2="183" y2="32" stroke="#c4a882" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="199" y1="23" x2="196" y2="35" stroke="#c4a882" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="212" y1="28" x2="208" y2="40" stroke="#c4a882" stroke-width="1.5" stroke-linecap="round"/>
+
+            <!-- Drag handle at edge of wedge -->
+            <circle cx="276" cy="84" r="10" fill="#e87461" stroke="#d4604d" stroke-width="2" filter="url(#crayon-light)"/>
+            <text x="290" y="75" font-family="Caveat, cursive" font-size="12" fill="#b8956a" transform="rotate(20, 290, 75)">drag!</text>
+
+            <!-- Center dot -->
+            <circle cx="155" cy="155" r="6" fill="#5b4a3f" filter="url(#crayon-light)"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="time-readout">25:00</div>
+
+      <!-- Crayon cat - idle/ready state -->
+      <div style="text-align: center; padding: 0 0 5px;">
+        <svg width="160" height="110" viewBox="0 0 160 110">
+          <defs>
+            <filter id="cat-crayon">
+              <feTurbulence type="turbulence" baseFrequency="0.04" numOctaves="3" result="noise"/>
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8"/>
+            </filter>
+          </defs>
+          <!-- Shadow under cat -->
+          <ellipse cx="80" cy="92" rx="35" ry="5" fill="rgba(200,180,150,0.2)"/>
+          <!-- Tail - curled up elegantly -->
+          <path d="M110,72 Q130,55 125,40 Q122,32 115,35" fill="none" stroke="#e8a050" stroke-width="5" stroke-linecap="round" filter="url(#cat-crayon)"/>
+          <path d="M110,72 Q130,55 125,40 Q122,32 115,35" fill="none" stroke="#f4b860" stroke-width="3" stroke-linecap="round"/>
+          <!-- Cat body - sitting, filled with color -->
+          <ellipse cx="80" cy="72" rx="28" ry="20" fill="#fce4b8" stroke="#e8a050" stroke-width="3.5" stroke-linecap="round" filter="url(#cat-crayon)"/>
+          <!-- Body stripes -->
+          <path d="M65,62 Q70,68 65,74" fill="none" stroke="#e8a050" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+          <path d="M75,58 Q80,66 75,73" fill="none" stroke="#e8a050" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+          <path d="M90,60 Q95,67 90,74" fill="none" stroke="#e8a050" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+          <!-- Front paws -->
+          <ellipse cx="68" cy="88" rx="8" ry="5" fill="#fce4b8" stroke="#e8a050" stroke-width="2.5" filter="url(#cat-crayon)"/>
+          <ellipse cx="92" cy="88" rx="8" ry="5" fill="#fce4b8" stroke="#e8a050" stroke-width="2.5" filter="url(#cat-crayon)"/>
+          <!-- Paw pads -->
+          <circle cx="66" cy="89" r="2" fill="#f0b0a0" opacity="0.6"/>
+          <circle cx="70" cy="89" r="2" fill="#f0b0a0" opacity="0.6"/>
+          <circle cx="90" cy="89" r="2" fill="#f0b0a0" opacity="0.6"/>
+          <circle cx="94" cy="89" r="2" fill="#f0b0a0" opacity="0.6"/>
+          <!-- Cat head - filled -->
+          <circle cx="80" cy="42" r="18" fill="#fce4b8" stroke="#e8a050" stroke-width="3.5" filter="url(#cat-crayon)"/>
+          <!-- Inner ear color -->
+          <path d="M66,28 L60,10 L72,24 Z" fill="#f8c8b8" stroke="#e8a050" stroke-width="2.5" stroke-linejoin="round" filter="url(#cat-crayon)"/>
+          <path d="M94,28 L100,10 L88,24 Z" fill="#f8c8b8" stroke="#e8a050" stroke-width="2.5" stroke-linejoin="round" filter="url(#cat-crayon)"/>
+          <!-- Head stripes/markings -->
+          <path d="M80,25 L80,32" fill="none" stroke="#e8a050" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+          <path d="M74,27 L72,33" fill="none" stroke="#e8a050" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+          <path d="M86,27 L88,33" fill="none" stroke="#e8a050" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+          <!-- Eyes - sleepy/content (half-closed) -->
+          <path d="M72,39 Q75,43 78,39" fill="none" stroke="#5b4a3f" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M82,39 Q85,43 88,39" fill="none" stroke="#5b4a3f" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Blush spots -->
+          <circle cx="68" cy="44" r="5" fill="rgba(240,130,130,0.2)" stroke="none"/>
+          <circle cx="92" cy="44" r="5" fill="rgba(240,130,130,0.2)" stroke="none"/>
+          <!-- Nose - pink triangle -->
+          <path d="M78,47 L80,44 L82,47 Z" fill="#e87461" stroke="none"/>
+          <!-- Mouth -->
+          <path d="M76,49 Q80,53 84,49" fill="none" stroke="#c47050" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- Whiskers -->
+          <line x1="68" y1="46" x2="48" y2="43" stroke="#d4b888" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="68" y1="48" x2="48" y2="50" stroke="#d4b888" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="68" y1="50" x2="50" y2="55" stroke="#d4b888" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="92" y1="46" x2="112" y2="43" stroke="#d4b888" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="92" y1="48" x2="112" y2="50" stroke="#d4b888" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="92" y1="50" x2="110" y2="55" stroke="#d4b888" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- "ready?" text -->
+          <text x="80" y="107" text-anchor="middle" font-family="Caveat, cursive" font-size="13" fill="#b8956a">ready?</text>
+        </svg>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-reset">Clear</button>
+        <button class="btn btn-start">Start</button>
+      </div>
+
+      <div class="tab-bar">
+        <div class="tab active">
+          <span class="tab-icon">&#9203;</span>
+          Timer
+        </div>
+        <div class="tab">
+          <span class="tab-icon">&#9201;</span>
+          Stopwatch
+        </div>
+        <div class="tab">
+          <span class="tab-icon">&#9881;</span>
+          Settings
+        </div>
+      </div>
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+
+  <!-- Screen 2: Timer running -->
+  <div class="phone-wrapper">
+    <div class="screen-label">Timer Running (wedge shrinks)</div>
+    <div class="phone-frame">
+      <div class="status-bar">9:41</div>
+      <div class="app-title">CrayonTimer</div>
+      <div class="app-subtitle">counting down...</div>
+
+      <div class="clock-container">
+        <div class="clock-face">
+          <svg viewBox="0 0 310 310">
+            <defs>
+              <filter id="crayon2">
+                <feTurbulence type="turbulence" baseFrequency="0.04" numOctaves="3" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="2"/>
+              </filter>
+              <filter id="crayon-light2">
+                <feTurbulence type="turbulence" baseFrequency="0.03" numOctaves="2" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="1"/>
+              </filter>
+            </defs>
+
+            <circle cx="155" cy="155" r="145" fill="#fef9f0" stroke="#d4c4a8" stroke-width="4" filter="url(#crayon2)"/>
+
+            <!-- Remaining wedge (18 min left of 25) -->
+            <path d="M155,155 L155,15 A140,140 0 0,1 287.3,115.8 Z"
+              fill="rgba(232,116,97,0.25)" stroke="none"/>
+
+            <!-- Elapsed area -->
+            <path d="M155,155 L287.3,115.8 A140,140 0 0,1 223,278 Z"
+              fill="rgba(180,160,130,0.08)" stroke="none"/>
+
+            <!-- Minute markings -->
+            <line x1="155" y1="18" x2="155" y2="42" stroke="#e87461" stroke-width="4" stroke-linecap="round" filter="url(#crayon-light2)"/>
+            <text x="155" y="58" text-anchor="middle" font-family="Caveat, cursive" font-size="20" font-weight="700" fill="#e87461">60</text>
+            <line x1="223" y1="32" x2="213" y2="53" stroke="#f4a942" stroke-width="3.5" stroke-linecap="round" filter="url(#crayon-light2)"/>
+            <text x="218" y="68" text-anchor="middle" font-family="Caveat, cursive" font-size="18" font-weight="700" fill="#f4a942">5</text>
+            <line x1="276" y1="84" x2="259" y2="97" stroke="#7bc67e" stroke-width="3.5" stroke-linecap="round" filter="url(#crayon-light2)"/>
+            <text x="255" y="110" text-anchor="middle" font-family="Caveat, cursive" font-size="18" font-weight="700" fill="#7bc67e">10</text>
+            <line x1="292" y1="155" x2="268" y2="155" stroke="#5da4d9" stroke-width="4" stroke-linecap="round" filter="url(#crayon-light2)"/>
+            <text x="258" y="162" text-anchor="middle" font-family="Caveat, cursive" font-size="20" font-weight="700" fill="#5da4d9">15</text>
+            <line x1="276" y1="226" x2="259" y2="213" stroke="#c07ed9" stroke-width="3.5" stroke-linecap="round" filter="url(#crayon-light2)"/>
+            <text x="254" y="218" text-anchor="middle" font-family="Caveat, cursive" font-size="18" font-weight="700" fill="#c07ed9">20</text>
+            <line x1="223" y1="278" x2="213" y2="257" stroke="#e8a861" stroke-width="3.5" stroke-linecap="round" filter="url(#crayon-light2)"/>
+            <text x="210" y="255" text-anchor="middle" font-family="Caveat, cursive" font-size="18" font-weight="700" fill="#e8a861">25</text>
+            <line x1="155" y1="292" x2="155" y2="268" stroke="#e87461" stroke-width="4" stroke-linecap="round" filter="url(#crayon-light2)"/>
+            <text x="155" y="264" text-anchor="middle" font-family="Caveat, cursive" font-size="20" font-weight="700" fill="#e87461">30</text>
+            <line x1="87" y1="278" x2="97" y2="257" stroke="#f4a942" stroke-width="3.5" stroke-linecap="round" filter="url(#crayon-light2)"/>
+            <text x="100" y="255" text-anchor="middle" font-family="Caveat, cursive" font-size="18" font-weight="700" fill="#f4a942">35</text>
+            <line x1="34" y1="226" x2="51" y2="213" stroke="#7bc67e" stroke-width="3.5" stroke-linecap="round" filter="url(#crayon-light2)"/>
+            <text x="56" y="218" text-anchor="middle" font-family="Caveat, cursive" font-size="18" font-weight="700" fill="#7bc67e">40</text>
+            <line x1="18" y1="155" x2="42" y2="155" stroke="#5da4d9" stroke-width="4" stroke-linecap="round" filter="url(#crayon-light2)"/>
+            <text x="52" y="162" text-anchor="middle" font-family="Caveat, cursive" font-size="20" font-weight="700" fill="#5da4d9">45</text>
+            <line x1="34" y1="84" x2="51" y2="97" stroke="#c07ed9" stroke-width="3.5" stroke-linecap="round" filter="url(#crayon-light2)"/>
+            <text x="56" y="110" text-anchor="middle" font-family="Caveat, cursive" font-size="18" font-weight="700" fill="#c07ed9">50</text>
+            <line x1="87" y1="32" x2="97" y2="53" stroke="#e8a861" stroke-width="3.5" stroke-linecap="round" filter="url(#crayon-light2)"/>
+            <text x="100" y="68" text-anchor="middle" font-family="Caveat, cursive" font-size="18" font-weight="700" fill="#e8a861">55</text>
+
+            <!-- Clock hand showing current position -->
+            <line x1="155" y1="155" x2="287" y2="116" stroke="#e87461" stroke-width="3" stroke-linecap="round" filter="url(#crayon-light2)" opacity="0.6"/>
+            <circle cx="287" cy="116" r="6" fill="#e87461" opacity="0.7"/>
+            <circle cx="155" cy="155" r="6" fill="#5b4a3f" filter="url(#crayon-light2)"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="time-readout" style="color: #e87461;">18:24</div>
+
+      <!-- Crayon cat - running state -->
+      <div style="text-align: center; padding: 0 0 5px;">
+        <svg width="170" height="100" viewBox="0 0 170 100">
+          <defs>
+            <filter id="cat-crayon2">
+              <feTurbulence type="turbulence" baseFrequency="0.04" numOctaves="3" result="noise"/>
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8"/>
+            </filter>
+          </defs>
+          <!-- Motion blur lines -->
+          <line x1="8" y1="40" x2="25" y2="40" stroke="#f4c878" stroke-width="2.5" stroke-linecap="round" opacity="0.4"/>
+          <line x1="5" y1="48" x2="20" y2="48" stroke="#f4c878" stroke-width="2" stroke-linecap="round" opacity="0.3"/>
+          <line x1="10" y1="56" x2="22" y2="56" stroke="#f4c878" stroke-width="2" stroke-linecap="round" opacity="0.25"/>
+          <line x1="12" y1="64" x2="24" y2="64" stroke="#f4c878" stroke-width="1.5" stroke-linecap="round" opacity="0.2"/>
+          <!-- Tail - streaming behind with color -->
+          <path d="M32,48 Q18,30 15,38 Q12,44 8,40" fill="none" stroke="#e8a050" stroke-width="5" stroke-linecap="round" filter="url(#cat-crayon2)"/>
+          <path d="M32,48 Q18,30 15,38" fill="none" stroke="#f4b860" stroke-width="3" stroke-linecap="round"/>
+          <!-- Cat body - stretched/running, filled -->
+          <ellipse cx="70" cy="48" rx="35" ry="16" fill="#fce4b8" stroke="#e8a050" stroke-width="3.5" stroke-linecap="round" filter="url(#cat-crayon2)" transform="rotate(-5, 70, 48)"/>
+          <!-- Body stripes -->
+          <path d="M55,40 Q58,48 55,55" fill="none" stroke="#e8a050" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+          <path d="M65,38 Q68,46 65,54" fill="none" stroke="#e8a050" stroke-width="2" stroke-linecap="round" opacity="0.35"/>
+          <path d="M78,38 Q80,46 78,54" fill="none" stroke="#e8a050" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+          <!-- Back legs - running stride -->
+          <path d="M42,56 L32,78" fill="none" stroke="#e8a050" stroke-width="4" stroke-linecap="round" filter="url(#cat-crayon2)"/>
+          <ellipse cx="30" cy="80" rx="6" ry="4" fill="#fce4b8" stroke="#e8a050" stroke-width="2"/>
+          <path d="M52,58 L58,80" fill="none" stroke="#e8a050" stroke-width="4" stroke-linecap="round" filter="url(#cat-crayon2)"/>
+          <ellipse cx="59" cy="82" rx="6" ry="4" fill="#fce4b8" stroke="#e8a050" stroke-width="2"/>
+          <!-- Front legs - running stride -->
+          <path d="M85,54 L92,78" fill="none" stroke="#e8a050" stroke-width="4" stroke-linecap="round" filter="url(#cat-crayon2)"/>
+          <ellipse cx="93" cy="80" rx="6" ry="4" fill="#fce4b8" stroke="#e8a050" stroke-width="2"/>
+          <path d="M95,50 L105,72" fill="none" stroke="#e8a050" stroke-width="4" stroke-linecap="round" filter="url(#cat-crayon2)"/>
+          <ellipse cx="106" cy="74" rx="6" ry="4" fill="#fce4b8" stroke="#e8a050" stroke-width="2"/>
+          <!-- Cat head - facing right, filled -->
+          <circle cx="108" cy="36" r="16" fill="#fce4b8" stroke="#e8a050" stroke-width="3.5" filter="url(#cat-crayon2)"/>
+          <!-- Head markings -->
+          <path d="M108,22 L108,28" fill="none" stroke="#e8a050" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+          <!-- Inner ears -->
+          <path d="M98,24 L93,8 L103,20 Z" fill="#f8c8b8" stroke="#e8a050" stroke-width="2.5" stroke-linejoin="round" filter="url(#cat-crayon2)"/>
+          <path d="M118,22 L125,8 L115,19 Z" fill="#f8c8b8" stroke="#e8a050" stroke-width="2.5" stroke-linejoin="round" filter="url(#cat-crayon2)"/>
+          <!-- Eyes - wide open, excited -->
+          <circle cx="103" cy="33" r="4" fill="white" stroke="#5b4a3f" stroke-width="1.5"/>
+          <circle cx="103" cy="33" r="2.5" fill="#5b4a3f"/>
+          <circle cx="104" cy="32" r="1" fill="white"/>
+          <circle cx="115" cy="32" r="4" fill="white" stroke="#5b4a3f" stroke-width="1.5"/>
+          <circle cx="115" cy="32" r="2.5" fill="#5b4a3f"/>
+          <circle cx="116" cy="31" r="1" fill="white"/>
+          <!-- Nose -->
+          <path d="M107,38 L109,36 L111,38 Z" fill="#e87461"/>
+          <!-- Open mouth - excited -->
+          <path d="M105,41 Q109,46 113,41" fill="rgba(200,80,80,0.15)" stroke="#c47050" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- Whiskers - windswept -->
+          <line x1="122" y1="36" x2="145" y2="32" stroke="#d4b888" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="122" y1="38" x2="146" y2="38" stroke="#d4b888" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="122" y1="40" x2="144" y2="44" stroke="#d4b888" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="96" y1="38" x2="88" y2="36" stroke="#d4b888" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="96" y1="40" x2="88" y2="42" stroke="#d4b888" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- Blush -->
+          <circle cx="98" cy="40" r="4" fill="rgba(240,130,130,0.2)"/>
+          <circle cx="120" cy="39" r="4" fill="rgba(240,130,130,0.2)"/>
+          <!-- Dust clouds behind -->
+          <circle cx="25" cy="70" r="5" fill="rgba(220,200,170,0.3)" stroke="rgba(200,180,150,0.3)" stroke-width="1"/>
+          <circle cx="18" cy="65" r="4" fill="rgba(220,200,170,0.25)"/>
+          <circle cx="30" cy="75" r="3" fill="rgba(220,200,170,0.2)"/>
+          <!-- "go go!" text -->
+          <text x="145" y="55" font-family="Caveat, cursive" font-size="14" font-weight="700" fill="#e87461" transform="rotate(-8, 145, 55)">go go!</text>
+        </svg>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-reset">Reset</button>
+        <button class="btn btn-start" style="background: #f4a942; border-color: #d99535; box-shadow: 3px 3px 0px rgba(217,149,53,0.3);">Pause</button>
+      </div>
+
+      <div class="tab-bar">
+        <div class="tab active">
+          <span class="tab-icon">&#9203;</span>
+          Timer
+        </div>
+        <div class="tab">
+          <span class="tab-icon">&#9201;</span>
+          Stopwatch
+        </div>
+        <div class="tab">
+          <span class="tab-icon">&#9881;</span>
+          Settings
+        </div>
+      </div>
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+
+  <!-- Screen 3: Timer complete -->
+  <div class="phone-wrapper">
+    <div class="screen-label">Timer Complete!</div>
+    <div class="phone-frame">
+      <div class="status-bar">9:41</div>
+      <div class="app-title" style="color: #7bc67e;">CrayonTimer</div>
+      <div class="app-subtitle" style="color: #7bc67e;">time's up!</div>
+
+      <div class="clock-container">
+        <div class="clock-face">
+          <svg viewBox="0 0 310 310">
+            <defs>
+              <filter id="crayon3">
+                <feTurbulence type="turbulence" baseFrequency="0.04" numOctaves="3" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="2"/>
+              </filter>
+            </defs>
+
+            <circle cx="155" cy="155" r="145" fill="#f0faf0" stroke="#7bc67e" stroke-width="4" filter="url(#crayon3)"/>
+
+            <!-- Major markings in green -->
+            <line x1="155" y1="18" x2="155" y2="42" stroke="#7bc67e" stroke-width="4" stroke-linecap="round"/>
+            <text x="155" y="58" text-anchor="middle" font-family="Caveat, cursive" font-size="20" font-weight="700" fill="#7bc67e">60</text>
+            <line x1="292" y1="155" x2="268" y2="155" stroke="#7bc67e" stroke-width="4" stroke-linecap="round"/>
+            <text x="258" y="162" text-anchor="middle" font-family="Caveat, cursive" font-size="20" font-weight="700" fill="#7bc67e">15</text>
+            <line x1="155" y1="292" x2="155" y2="268" stroke="#7bc67e" stroke-width="4" stroke-linecap="round"/>
+            <text x="155" y="264" text-anchor="middle" font-family="Caveat, cursive" font-size="20" font-weight="700" fill="#7bc67e">30</text>
+            <line x1="18" y1="155" x2="42" y2="155" stroke="#7bc67e" stroke-width="4" stroke-linecap="round"/>
+            <text x="52" y="162" text-anchor="middle" font-family="Caveat, cursive" font-size="20" font-weight="700" fill="#7bc67e">45</text>
+
+            <!-- Big checkmark -->
+            <path d="M115,160 L145,190 L200,125" fill="none" stroke="#7bc67e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" filter="url(#crayon3)"/>
+
+            <!-- Celebration -->
+            <text x="80" y="90" font-size="24" transform="rotate(-15, 80, 90)">&#127881;</text>
+            <text x="220" y="85" font-size="22" transform="rotate(10, 220, 85)">&#10024;</text>
+            <text x="70" y="230" font-size="20" transform="rotate(-5, 70, 230)">&#127880;</text>
+            <text x="230" y="240" font-size="22" transform="rotate(15, 230, 240)">&#127881;</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="time-readout" style="color: #7bc67e; font-size: 36px;">Done!</div>
+
+      <!-- Crayon cat - celebrating! -->
+      <div style="text-align: center; padding: 0 0 5px;">
+        <svg width="170" height="115" viewBox="0 0 170 115">
+          <defs>
+            <filter id="cat-crayon3">
+              <feTurbulence type="turbulence" baseFrequency="0.04" numOctaves="3" result="noise"/>
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8"/>
+            </filter>
+          </defs>
+          <!-- Confetti / sparkles background -->
+          <circle cx="25" cy="20" r="3" fill="#e87461" opacity="0.6"/>
+          <circle cx="145" cy="15" r="3" fill="#5da4d9" opacity="0.6"/>
+          <circle cx="30" cy="55" r="2.5" fill="#7bc67e" opacity="0.5"/>
+          <circle cx="140" cy="50" r="2.5" fill="#c07ed9" opacity="0.5"/>
+          <circle cx="20" cy="40" r="2" fill="#f4a942" opacity="0.5"/>
+          <circle cx="150" cy="35" r="2" fill="#e87461" opacity="0.5"/>
+          <!-- Tiny stars -->
+          <text x="35" y="12" font-size="14" fill="#f4a942">&#9733;</text>
+          <text x="130" y="10" font-size="12" fill="#e87461">&#9733;</text>
+          <text x="15" y="68" font-size="10" fill="#7bc67e">&#9733;</text>
+          <text x="155" y="65" font-size="10" fill="#5da4d9">&#9733;</text>
+          <!-- Sparkle emoji -->
+          <text x="45" y="30" font-size="16">&#10024;</text>
+          <text x="118" y="25" font-size="14">&#10024;</text>
+          <!-- Shadow -->
+          <ellipse cx="85" cy="98" rx="30" ry="4" fill="rgba(200,180,150,0.15)"/>
+          <!-- Tail - wagging high with joy -->
+          <path d="M115,62 Q135,35 130,20 Q128,15 122,22" fill="none" stroke="#e8a050" stroke-width="5" stroke-linecap="round" filter="url(#cat-crayon3)"/>
+          <path d="M115,62 Q135,35 130,20" fill="none" stroke="#f4b860" stroke-width="3" stroke-linecap="round"/>
+          <!-- Cat body - slightly bouncing up -->
+          <ellipse cx="85" cy="68" rx="26" ry="18" fill="#fce4b8" stroke="#e8a050" stroke-width="3.5" filter="url(#cat-crayon3)"/>
+          <!-- Body stripes -->
+          <path d="M72,58 Q75,65 72,72" fill="none" stroke="#e8a050" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+          <path d="M82,56 Q85,64 82,72" fill="none" stroke="#e8a050" stroke-width="2" stroke-linecap="round" opacity="0.35"/>
+          <path d="M95,58 Q98,65 95,72" fill="none" stroke="#e8a050" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+          <!-- Belly patch -->
+          <ellipse cx="85" cy="72" rx="12" ry="8" fill="rgba(255,240,220,0.6)" stroke="none"/>
+          <!-- Front paws - raised up celebrating! -->
+          <path d="M68,60 L50,38" fill="none" stroke="#e8a050" stroke-width="4" stroke-linecap="round" filter="url(#cat-crayon3)"/>
+          <circle cx="48" cy="36" r="6" fill="#fce4b8" stroke="#e8a050" stroke-width="2.5" filter="url(#cat-crayon3)"/>
+          <circle cx="46" cy="37" r="2" fill="#f0b0a0" opacity="0.5"/>
+          <circle cx="50" cy="37" r="2" fill="#f0b0a0" opacity="0.5"/>
+          <path d="M102,60 L120,38" fill="none" stroke="#e8a050" stroke-width="4" stroke-linecap="round" filter="url(#cat-crayon3)"/>
+          <circle cx="122" cy="36" r="6" fill="#fce4b8" stroke="#e8a050" stroke-width="2.5" filter="url(#cat-crayon3)"/>
+          <circle cx="120" cy="37" r="2" fill="#f0b0a0" opacity="0.5"/>
+          <circle cx="124" cy="37" r="2" fill="#f0b0a0" opacity="0.5"/>
+          <!-- Back legs -->
+          <path d="M72,82 L68,96" fill="none" stroke="#e8a050" stroke-width="4" stroke-linecap="round" filter="url(#cat-crayon3)"/>
+          <ellipse cx="67" cy="97" rx="6" ry="4" fill="#fce4b8" stroke="#e8a050" stroke-width="2"/>
+          <path d="M98,82 L102,96" fill="none" stroke="#e8a050" stroke-width="4" stroke-linecap="round" filter="url(#cat-crayon3)"/>
+          <ellipse cx="103" cy="97" rx="6" ry="4" fill="#fce4b8" stroke="#e8a050" stroke-width="2"/>
+          <!-- Cat head - looking up with joy -->
+          <circle cx="85" cy="42" r="18" fill="#fce4b8" stroke="#e8a050" stroke-width="3.5" filter="url(#cat-crayon3)"/>
+          <!-- Head markings -->
+          <path d="M85,26 L85,32" fill="none" stroke="#e8a050" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+          <path d="M79,28 L77,33" fill="none" stroke="#e8a050" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+          <path d="M91,28 L93,33" fill="none" stroke="#e8a050" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+          <!-- Inner ears -->
+          <path d="M73,28 L67,10 L79,24 Z" fill="#f8c8b8" stroke="#e8a050" stroke-width="2.5" stroke-linejoin="round" filter="url(#cat-crayon3)"/>
+          <path d="M97,28 L103,10 L91,24 Z" fill="#f8c8b8" stroke="#e8a050" stroke-width="2.5" stroke-linejoin="round" filter="url(#cat-crayon3)"/>
+          <!-- Eyes - super happy ^_^ -->
+          <path d="M76,38 L80,34 L84,38" fill="none" stroke="#5b4a3f" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M86,38 L90,34 L94,38" fill="none" stroke="#5b4a3f" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Big blush -->
+          <circle cx="72" cy="44" r="6" fill="rgba(240,130,130,0.25)" stroke="none"/>
+          <circle cx="98" cy="44" r="6" fill="rgba(240,130,130,0.25)" stroke="none"/>
+          <!-- Nose -->
+          <path d="M83,47 L85,44 L87,47 Z" fill="#e87461"/>
+          <!-- Big smile -->
+          <path d="M78,49 Q85,58 92,49" fill="rgba(200,80,80,0.1)" stroke="#c47050" stroke-width="2" stroke-linecap="round"/>
+          <!-- Tongue peeking out -->
+          <ellipse cx="85" cy="53" rx="3" ry="2" fill="#f0a0a0" stroke="none"/>
+          <!-- Whiskers - bouncy -->
+          <line x1="72" y1="46" x2="52" y2="42" stroke="#d4b888" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="72" y1="48" x2="52" y2="50" stroke="#d4b888" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="72" y1="50" x2="54" y2="56" stroke="#d4b888" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="98" y1="46" x2="118" y2="42" stroke="#d4b888" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="98" y1="48" x2="118" y2="50" stroke="#d4b888" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="98" y1="50" x2="116" y2="56" stroke="#d4b888" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- "yaaay!" text -->
+          <text x="85" y="112" text-anchor="middle" font-family="Caveat, cursive" font-size="16" font-weight="700" fill="#7bc67e">yaaay!</text>
+        </svg>
+      </div>
+
+      <div class="controls">
+        <button class="btn" style="border-color: #7bc67e; color: #7bc67e; padding: 14px 44px;">New Timer</button>
+      </div>
+
+      <div class="tab-bar">
+        <div class="tab active" style="color: #7bc67e;">
+          <span class="tab-icon">&#9203;</span>
+          Timer
+        </div>
+        <div class="tab">
+          <span class="tab-icon">&#9201;</span>
+          Stopwatch
+        </div>
+        <div class="tab">
+          <span class="tab-icon">&#9881;</span>
+          Settings
+        </div>
+      </div>
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Annotations -->
+<div class="annotations">
+  <div class="annotation">
+    <strong>Core interaction:</strong> User drags clockwise on the clock face to set countdown time. The colored wedge shows remaining time. As time passes, the wedge shrinks toward 12 o'clock.
+  </div>
+  <div class="annotation">
+    <strong>Clock face:</strong> Crayon-drawn minute markings with rainbow colors at 5-min intervals. Numbers in Caveat font. SVG filter simulates crayon texture on strokes.
+  </div>
+  <div class="annotation">
+    <strong>AI-generated art:</strong> In production, the clock face should be an AI-generated crayon illustration. Unique textures, hand-drawn imperfections, warm paper feel. This SVG is a wireframe proxy.
+  </div>
+  <div class="annotation">
+    <strong>Three states:</strong> Setting (drag to set) &rarr; Running (wedge shrinks, hand moves) &rarr; Complete (green celebration with checkmark).
+  </div>
+  <div class="annotation">
+    <strong>Time Timer style:</strong> Colored wedge borrowed from Time Timer concept (patent expired 2022). See how much time is left at a glance without reading numbers.
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,121 @@
+.settings-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.settings-mascot {
+  height: 160px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.settings-list {
+  flex: 1;
+  padding: 0 24px;
+}
+
+.settings-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--color-paper-texture);
+}
+
+.settings-label {
+  font-family: var(--font-cjk);
+  font-size: 1.125rem;
+  color: var(--color-text);
+}
+
+/* Toggle switch */
+.toggle {
+  width: 52px;
+  height: 30px;
+  border-radius: 15px;
+  border: 2px solid var(--color-text-muted);
+  background: var(--color-paper-texture);
+  cursor: pointer;
+  position: relative;
+  transition: background 200ms, border-color 200ms;
+  padding: 0;
+}
+
+.toggle-on {
+  background: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: white;
+  transition: transform 200ms;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+
+.toggle-on .toggle-thumb {
+  transform: translateX(22px);
+}
+
+/* Sound options */
+.settings-section {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--color-paper-texture);
+}
+
+.sound-options {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.sound-pill {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 18px;
+  border: 2px dashed var(--color-text-muted);
+  background: transparent;
+  font-family: var(--font-cjk);
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: all 150ms;
+}
+
+.sound-pill-active {
+  border-style: solid;
+  border-color: var(--color-button-primary);
+  color: var(--color-button-primary);
+  background: rgba(232, 93, 74, 0.08);
+}
+
+/* About */
+.settings-about {
+  padding: 24px 0;
+}
+
+.about-title {
+  font-family: var(--font-cjk);
+  font-size: 1rem;
+  color: var(--color-text);
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.about-text {
+  font-family: var(--font-cjk);
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}

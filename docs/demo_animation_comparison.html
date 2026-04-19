@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animation Comparison: PNG vs SVG</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f4f4f5;
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      padding: 50px;
+    }
+
+    .panel {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      width: 400px;
+    }
+
+    h2 {
+      font-size: 1.2rem;
+      color: #333;
+      margin-top: 0;
+    }
+
+    p.desc {
+      font-size: 0.9rem;
+      color: #666;
+      height: 80px;
+    }
+
+    .canvas {
+      width: 300px;
+      height: 300px;
+      border: 2px dashed #ccc;
+      margin: 0 auto 20px auto;
+      position: relative;
+      background: #fafafa;
+    }
+
+    /* PNG Animation setup */
+    #png-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* SVG Animation Setup */
+    @keyframes tail-wag {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      50% {
+        transform: rotate(15deg);
+      }
+
+      100% {
+        transform: rotate(0deg);
+      }
+    }
+
+    @keyframes run-bounce {
+      0% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+
+      100% {
+        transform: translateY(0);
+      }
+    }
+
+    .svg-cat-tail {
+      transform-origin: bottom left;
+      animation: tail-wag 0.5s infinite ease-in-out;
+    }
+
+    .svg-cat-body-group {
+      animation: run-bounce 0.5s infinite ease-in-out;
+    }
+
+    .controls button {
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .controls button:hover {
+      background: #f0f0f0;
+    }
+
+    .controls button.active {
+      background: #0066cc;
+      color: #fff;
+      border-color: #005bba;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- PNG Panel -->
+  <div class="panel">
+    <h2>PNG Sequence (AI Generated)</h2>
+    <p class="desc">
+      Uses JavaScript or CSS to rapidly swap multiple `.png` images. Has rich, organic textures (crayon style) but
+      larger file sizes and possible slight AI frame jitter.
+    </p>
+    <div class="canvas">
+      <img id="png-img" src="assets/kitten_idle_1.png" alt="PNG frame">
+    </div>
+    <div class="controls">
+      <button class="active" onclick="setMode('idle', this)">Idle</button>
+      <button onclick="setMode('running', this)">Running</button>
+      <button onclick="setMode('victory', this)">Victory</button>
+      <button onclick="setMode('napping', this)">Napping</button>
+    </div>
+  </div>
+
+  <!-- SVG Panel -->
+  <div class="panel">
+    <h2>Animated SVG (Vector)</h2>
+    <p class="desc">
+      Uses mathematical curves and CSS transforms. Extremely small file size, infinite resolution, and 60fps smooth.
+      However, it looks "flat/clean" and lacks the organic crayon texture.
+    </p>
+    <div class="canvas">
+      <svg viewBox="0 0 200 200" width="100%" height="100%">
+        <g class="svg-cat-body-group">
+          <!-- Tail -->
+          <path class="svg-cat-tail" d="M140,120 Q160,80 180,100" fill="none" stroke="#F5A623" stroke-width="12"
+            stroke-linecap="round" />
+          <!-- Body -->
+          <ellipse cx="100" cy="120" rx="40" ry="30" fill="#F5A623" />
+          <ellipse cx="100" cy="120" rx="30" ry="20" fill="#FFEBC2" />
+          <!-- Legs -->
+          <rect x="75" y="130" width="10" height="30" rx="5" fill="#F5A623" />
+          <rect x="115" y="130" width="10" height="30" rx="5" fill="#F5A623" />
+          <!-- Head -->
+          <circle cx="80" cy="80" r="35" fill="#F5A623" />
+          <!-- Ears -->
+          <polygon points="55,55 70,45 65,70" fill="#F5A623" />
+          <polygon points="90,45 105,55 95,70" fill="#F5A623" />
+          <polygon points="57,56 68,48 64,66" fill="#FAD1DC" />
+          <polygon points="92,48 103,56 94,66" fill="#FAD1DC" />
+          <!-- Face -->
+          <circle cx="70" cy="75" r="4" fill="#333" />
+          <circle cx="90" cy="75" r="4" fill="#333" />
+          <polygon points="76,82 84,82 80,86" fill="#FAD1DC" />
+          <path d="M75,90 Q80,95 80,90 Q80,95 85,90" fill="none" stroke="#333" stroke-width="2"
+            stroke-linecap="round" />
+          <path d="M40,75 L60,80 M35,85 L60,85" stroke="#333" stroke-width="1.5" stroke-linecap="round" />
+          <path d="M100,80 L120,75 M100,85 L125,85" stroke="#333" stroke-width="1.5" stroke-linecap="round" />
+        </g>
+      </svg>
+    </div>
+    <p style="font-size: 0.8rem; color: #999;">Note: A true crayon texture cannot be effectively rendered in SVG without
+      massive file sizes.</p>
+  </div>
+
+  <script>
+    const sequences = {
+      idle: ["assets/kitten_idle_1.png", "assets/kitten_idle_2.png", "assets/kitten_idle_3.png", "assets/kitten_idle_4.png", "assets/kitten_idle_5.png", "assets/kitten_idle_6.png", "assets/kitten_idle_7.png", "assets/kitten_idle_8.png", "assets/kitten_idle_9.png", "assets/kitten_idle_10.png"],
+      running: ["assets/kitten_running_1.png", "assets/kitten_running_2.png", "assets/kitten_running_3.png", "assets/kitten_running_4.png", "assets/kitten_running_5.png", "assets/kitten_running_6.png", "assets/kitten_running_7.png", "assets/kitten_running_8.png", "assets/kitten_running_9.png", "assets/kitten_running_10.png"],
+      victory: ["assets/kitten_victory_1.png", "assets/kitten_victory_2.png", "assets/kitten_victory_3.png", "assets/kitten_victory_4.png", "assets/kitten_victory_5.png", "assets/kitten_victory_6.png", "assets/kitten_victory_7.png", "assets/kitten_victory_8.png", "assets/kitten_victory_9.png", "assets/kitten_victory_10.png"],
+      napping: ["assets/kitten_napping_1.png", "assets/kitten_napping_2.png", "assets/kitten_napping_3.png", "assets/kitten_napping_4.png", "assets/kitten_napping_5.png", "assets/kitten_napping_6.png", "assets/kitten_napping_7.png", "assets/kitten_napping_8.png", "assets/kitten_napping_9.png", "assets/kitten_napping_10.png"]
+    };
+
+    let currentMode = 'idle';
+    let frameIndex = 0;
+    let imgEl = document.getElementById('png-img');
+
+    function setMode(mode, btn) {
+      currentMode = mode;
+      frameIndex = 0;
+
+      // Update active button
+      const container = btn.parentElement;
+      container.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    setInterval(() => {
+      const seq = sequences[currentMode];
+      imgEl.src = seq[frameIndex];
+      frameIndex = (frameIndex + 1) % seq.length;
+    }, 150); // ~7 FPS
+  </script>
+</body>
+
+</html>

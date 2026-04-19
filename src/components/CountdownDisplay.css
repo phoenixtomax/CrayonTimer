@@ -1,0 +1,48 @@
+.countdown-zone {
+  text-align: center;
+  flex-shrink: 0;
+  padding: 4px 0;
+}
+
+.countdown-text {
+  font-family: var(--font-crayon);
+  font-weight: 700;
+  font: var(--text-display);
+  font-family: var(--font-crayon);
+  font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: 0.05em;
+}
+
+.countdown-running {
+  color: var(--color-countdown);
+}
+
+.countdown-complete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.checkmark {
+  color: var(--color-success);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.complete-text {
+  font-family: var(--font-cjk);
+  font: var(--text-title);
+  font-family: var(--font-cjk);
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+.tally-display {
+  font-family: var(--font-cjk);
+  font-size: 1rem;
+  color: var(--color-text-muted);
+  margin-top: 4px;
+  letter-spacing: 0.1em;
+}

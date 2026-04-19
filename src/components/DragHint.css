@@ -1,0 +1,50 @@
+.drag-hint-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: fadeIn 300ms ease;
+}
+
+.drag-hint-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.drag-hint-finger {
+  animation: sweepHint 2s ease-in-out infinite;
+}
+
+.drag-hint-arc {
+  stroke-dasharray: 126;
+  stroke-dashoffset: 126;
+  animation: drawArc 2s ease-in-out infinite;
+}
+
+.drag-hint-text {
+  font-family: var(--font-cjk);
+  font-size: 1.25rem;
+  color: white;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes drawArc {
+  0% { stroke-dashoffset: 126; }
+  60% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes sweepHint {
+  0%, 100% { transform: rotate(0deg); }
+  60% { transform: rotate(30deg); }
+}
